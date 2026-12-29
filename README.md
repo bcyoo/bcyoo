@@ -11,6 +11,10 @@ C#과 WPF로 실시간 영상 관제와 원격 제어 소프트웨어를 만드�
 CCTV 영상 분석과 네트워크 카메라 제어를 거쳐  
 현재는 Windows PC와 Android 태블릿 사이의 화면 공유, 영상 처리 및 네이티브 SDK 연동을 담당합니다.
 
+[**Notion 포트폴리오 보기 ↗**](https://app.notion.com/p/Windows-4459feb6352680d7a927e7ad82580025?source=copy_link)　·　화면 공유부터 장비 제어까지, 그림으로 보는 개발 사례 5가지
+
+[![가상 단말을 선택하고 열기구가 움직인 영역을 갱신하는 WPF 관제 화면 예시](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/screen-sharing.png)](https://app.notion.com/p/Windows-4459feb6352680d7a927e7ad82580025?source=copy_link)
+
 ## Career
 
 | 소속 | 주요 업무 | 기간 |
@@ -32,6 +36,8 @@ C++/CLI와 JNI로 변경 영역을 JPEG로 압축해 전송하는 SDK를 연동�
   `WriteableBitmap.AddDirtyRect`로 다시 그릴 범위를 지정했습니다.
 - **파일 전송**　교사 PC와 갤럭시탭 사이에서 파일을 왕복 전송하고 원본·수신본·반송본의 SHA-256 일치를 확인했습니다.
 
+![Android에서 행마다 패딩을 건너뛰고 유효한 픽셀만 복사하는 예시](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/row-stride.png)
+
 </details>
 
 <details>
@@ -46,6 +52,8 @@ C++/CLI와 JNI로 변경 영역을 JPEG로 압축해 전송하는 SDK를 연동�
 래퍼에서는 참조만 정리하도록 수정했습니다.  
 화면 전환 시에는 콜백의 송신자 유형과 선택한 그룹원 ID를 검사한 뒤 WPF Dispatcher로 전달했습니다.
 
+![그룹장 PC가 교사 측 클라이언트와 그룹원 측 서버로 연결되는 구조](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/group-session.png)
+
 </details>
 
 <details>
@@ -54,6 +62,8 @@ C++/CLI와 JNI로 변경 영역을 JPEG로 압축해 전송하는 SDK를 연동�
 송출을 중지하면 SDK는 버퍼와의 연결만 끊었고, 앱은 재시작할 때 이전 주소를 덮어쓰고 있었습니다.  
 별도 개발 브랜치에서 앱이 버퍼를 `std::unique_ptr`로 관리하도록 수정했습니다.  
 프레임 처리와 중지에 같은 뮤텍스를 적용해 마지막 프레임 처리 후 SDK에서 버퍼를 분리하고 해제했습니다.
+
+![캡처가 끝난 뒤 SDK에서 버퍼를 분리하고 해제하는 순서](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/buffer-lifetime.png)
 
 | 갤럭시탭 검증 범위 | 확인 결과 |
 |---|---|
@@ -72,6 +82,8 @@ Google Speech-to-Text의 gRPC 양방향 스트리밍과 Translation REST API를 
 - 오디오 이중 버퍼의 쓰기와 교체를 동기화하고 새 인식기가 첫 오디오를 전송한 뒤 활성 인식기 교체
 - `SemaphoreSlim`으로 동시 재시작 제한 및 잠금 획득 후 종료·취소 상태 재검사
 - WPF 시험 프로그램의 JSON 로그로 전환 전후의 인식·번역 결과 비교
+
+![첫 오디오를 전송한 뒤 새 인식기로 바꾸는 gRPC 스트림 전환 과정](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/speech-stream.png)
 
 </details>
 
@@ -97,6 +109,8 @@ Go 서버에서는 탐지 정보와 차량·번호판 이미지 데이터를 구
 
 C#과 Go 사이의 메시지를 .proto에 직접 정의하고 PTZ 줌 속도와 장비 보안등급 필드를 추가했습니다.  
 ONVIF 카메라 일괄 등록을 구현하고 SQL과 sqlc로 생성한 Go 함수를 통해 장비 설정을 저장했습니다.
+
+![가상 주차장에서 WPF의 줌 속도를 Go 서버와 ONVIF 카메라에 전달하는 과정](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/camera-control.png)
 
 </details>
 
