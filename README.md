@@ -11,7 +11,7 @@ C#과 WPF로 실시간 영상 관제와 원격 제어 소프트웨어를 만드�
 CCTV 영상 분석과 네트워크 카메라 제어를 거쳐  
 현재는 Windows PC와 Android 태블릿 사이의 화면 공유, 영상 처리 및 네이티브 SDK 연동을 담당합니다.
 
-[**Notion 포트폴리오 보기 ↗**](https://app.notion.com/p/Windows-4459feb6352680d7a927e7ad82580025?source=copy_link)　·　화면 공유부터 장비 제어까지, 그림으로 보는 개발 사례 5가지
+[**Notion 개발자 소개와 경력 ↗**](https://app.notion.com/p/Windows-Software-Developer-4459feb63526809ba619f9e4ad81d075?source=copy_link)　·　[**그림으로 보는 기술 사례 6가지 ↗**](https://app.notion.com/p/Windows-4459feb6352680d7a927e7ad82580025?source=copy_link)
 
 [![가상 단말을 선택하고 열기구가 움직인 영역을 갱신하는 WPF 관제 화면 예시](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/screen-sharing.png)](https://app.notion.com/p/Windows-4459feb6352680d7a927e7ad82580025?source=copy_link)
 
@@ -20,7 +20,7 @@ CCTV 영상 분석과 네트워크 카메라 제어를 거쳐
 | 소속 | 주요 업무 | 기간 |
 |---|---|---|
 | **보은전자방송통신** | 실시간 화면 공유·원격 제어, 음성 인식·번역 DLL, 제품 배포 | 2023.05 – 현재 |
-| **딕스소프트** | CCTV 영상 분석, WPF 관제 프로그램, Go·gRPC 서버 | 2022.01 – 2023.01 |
+| **딕스소프트** | CCTV 영상 분석, PTZ 제어와 녹화 영상 재생, WPF 관제 프로그램·Go 서버 | 2022.01 – 2023.01 |
 
 ## Engineering Projects
 
@@ -100,22 +100,54 @@ C# 오디오 처리 코드에서 출력 주소에 샘플 수가 전달되던 오
 </details>
 
 <details>
-<summary><strong>06　CCTV 영상 분석과 C#·Go 장비 제어</strong></summary>
+<summary><strong>06　CCTV 영상 분석과 PTZ 카메라 제어</strong></summary>
 
-Python·OpenCV·YOLOv5로 차량을 탐지하고 번호판 OCR과 보행자 경로 분석을 구현했습니다.  
-Go 서버에서는 탐지 정보와 차량·번호판 이미지 데이터를 구분해 gRPC 스트림으로 분할 전송했습니다.
+Python·OpenCV·YOLOv5로 차량을 탐지하고 번호판 OCR과 보행자 경로 분석을 구현했습니다.<br>
+Go 서버에서는 탐지 정보와 차량·번호판 이미지를 구분해 gRPC 스트림으로 분할 전송했습니다.<br>
+서버 담당자와 차량 색상 분류 기준을 정하고 Protobuf의 색상 값을 WPF에서 한글로 표시했습니다.
 
-> WPF 관제 화면 ↔ gRPC · Protobuf ↔ Go 서버 ↔ MySQL
+**조이스틱 입력과 장비 제어**
 
-C#과 Go 사이의 메시지를 .proto에 직접 정의하고 PTZ 줌 속도와 장비 보안등급 필드를 추가했습니다.  
-ONVIF 카메라 일괄 등록을 구현하고 SQL과 sqlc로 생성한 Go 함수를 통해 장비 설정을 저장했습니다.
+클릭 좌표가 한 축에서만 허용 범위를 벗어나도 카메라에 이동 명령이 전달되지 않았습니다.<br>
+고정된 WPF 캔버스를 기준으로 클릭 위치를 구하고 두 축의 값을 각각 보정했습니다.<br>
+중심에서 떨어진 거리를 수평·수직 속도로 변환해 대각선 이동을 제어하고, 버튼을 놓으면 정지 명령을 보냈습니다.
 
-![가상 주차장에서 WPF의 줌 속도를 Go 서버와 ONVIF 카메라에 전달하는 과정](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/camera-control.png)
+![가상 관제 화면에서 조이스틱 위치를 수평·수직 이동 속도로 변환하는 예시](https://raw.githubusercontent.com/bcyoo/bcyoo/25bab6de7dff2316e39597426458ee0104292329/assets/portfolio/ptz-joystick.png)
+
+> WPF 조이스틱 → gRPC · Protobuf → Go 서버 → ONVIF 카메라
+
+C#과 Go 사이의 메시지를 `.proto`에 직접 정의하고 장비 보안등급과 [줌 속도 전달](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/camera-control.png)에 필요한 필드를 추가했습니다.<br>
+마우스 휠로 확대·축소와 초점을 조절하는 기능도 구현했습니다.
+
+**장비 등록과 접근 권한**
+
+- ONVIF 카메라 일괄 등록 및 MySQL·sqlc 기반 장비 보안등급과 녹화 보관 기간 관리
+- 사용자와 상위 그룹에 중복 할당된 장비 및 화면 레이아웃을 Go 서버에서 각각의 ID로 구분해 한 번씩만 반환
 
 </details>
 
 <details>
-<summary><strong>07　공용 계정의 중복 집계와 SQL 트랜잭션</strong></summary>
+<summary><strong>07　다중 카메라 녹화 영상 조회와 LibVLCSharp 재생</strong></summary>
+
+WPF 타임라인에서 선택한 위치를 녹화 시각으로 변환해 카메라별 미리보기를 조회했습니다.<br>
+재생할 때는 카메라 ID와 선택 시각을 gRPC로 보내고, 서버가 반환한 주소로 LibVLCSharp에서 영상을 재생했습니다.
+
+![네 대의 가상 카메라에서 같은 시각의 영상을 조회하는 녹화 타임라인](https://raw.githubusercontent.com/bcyoo/bcyoo/25bab6de7dff2316e39597426458ee0104292329/assets/portfolio/recording-timeline.png)
+
+**30초 이동 시 카메라마다 달라지던 조회 시각**
+
+30초 이동 버튼을 한 번 눌러도 카메라마다 다른 시각의 장면이 표시됐습니다. 카메라를 순회할 때마다 기준 시각을 30초씩 변경하고 있었습니다.<br>
+반복문에 들어가기 전에 이동할 시각을 한 번만 계산해 모든 카메라에 같은 시각의 미리보기를 요청했습니다.
+
+**재생 상태와 예외 처리**
+
+- 일정 주기로 재생 주소를 요청하던 방식을 개선해 재생 종료 시 재시도를 시작하고, 버퍼링 또는 재생 시작 시 중단
+- 서버에서 빈 재생 주소를 반환하면 재생 중 표시를 지우고 다른 구간을 선택할 수 있도록 조작 버튼 복구
+
+</details>
+
+<details>
+<summary><strong>08　공용 계정의 중복 집계와 SQL 트랜잭션</strong></summary>
 
 여러 PC가 하나의 계정으로 음성 인식과 번역을 이용할 때 사용량이 중복 집계됐습니다.  
 PHP 서버에서 각 PC가 보낸 누적값의 증가분만 합산하고, 뒤늦게 도착한 값이 작아도 기준값을 유지하도록 수정했습니다.
