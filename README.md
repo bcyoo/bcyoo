@@ -31,15 +31,15 @@ Windows·Android 애플리케이션 개발과 C++ 네이티브 SDK 연동,<br>
 
 ## 대표 프로젝트
 
-*제품의 동작을 설명하기 위해 가상 화면과 예시 데이터를 사용했습니다.*
+*교육용 소프트웨어는 코드의 처리 순서를, CCTV 관제는 조작 결과를 그림으로 정리했습니다. 그림에는 예시 데이터를 사용했습니다.*
 
 ### 01　일반 수업 · Windows와 Android 화면 공유
 
 - 교사·학생·리모트용 Windows 프로그램 3종과 학생·리모트용 Android 앱 2종을 개발했습니다.
 - Windows에서는 C++/CLI로, Android에서는 JNI로 같은 C++ SDK를 연동했습니다.
-- 교사 PC에서는 학생이 보낸 화면에서 달라진 부분만 WPF로 다시 그렸습니다.
+- C++ SDK가 이전 화면과 달라진 영역을 JPEG로 압축해 보냅니다. 교사 PC에서는 전달받은 좌표에 맞춰 해당 영역만 WPF로 다시 그렸습니다.
 
-![학생 여섯 명의 화면 중 Android 태블릿을 선택해 원격 제어하는 교사 화면 예시](https://raw.githubusercontent.com/bcyoo/bcyoo/f3da6a33fec85c72ac0b63263b948799892112b8/assets/portfolio/screen-sharing.png)
+![SDK에서 변경 영역을 JPEG로 전송하고 교사 PC에서 좌표와 행 간격에 맞춰 해당 영역만 복사하는 과정](https://raw.githubusercontent.com/bcyoo/bcyoo/f371dfa4a68b6ef3bfc1a05b6838d7e97c4f3a84/assets/portfolio/screen-sharing.png)
 
 <details>
 <summary><strong>Android 화면 밀림 수정과 WPF 부분 갱신</strong></summary>
@@ -49,11 +49,11 @@ Windows·Android 애플리케이션 개발과 C++ 네이티브 SDK 연동,<br>
 - 같은 Android 13에서도 일부 단말의 화면만 왼쪽으로 밀렸습니다. 행 끝에 패딩이 있어도 행 간격이 픽셀 크기의 배수가 될 수 있었습니다.
 - 픽셀 형식과 색상 순서를 확인한 뒤 행 간격이 실제 영상 한 줄의 크기와 같으면 원본 버퍼를 사용했습니다. 패딩이 있는 경우에는 유효한 픽셀만 재사용 버퍼로 복사했습니다.
 
-![패딩을 포함해 읽은 화면과 유효한 픽셀만 복사한 화면 비교. 가로 4픽셀의 행 간격을 20바이트로 가정한 예시](https://raw.githubusercontent.com/bcyoo/bcyoo/f3da6a33fec85c72ac0b63263b948799892112b8/assets/portfolio/row-stride.png)
+![가로 4픽셀 예시. 패딩 4바이트를 건너뛰고 두 번째 행의 5~8번 픽셀만 복사하는 과정](https://raw.githubusercontent.com/bcyoo/bcyoo/f371dfa4a68b6ef3bfc1a05b6838d7e97c4f3a84/assets/portfolio/row-stride.png)
 
 #### 화면 수신과 원격 제어
 
-- SDK는 이전 화면과 달라진 영역을 JPEG로 압축해 전송합니다. 수신 측에서는 원본과 출력 버퍼의 행 간격을 각각 적용해 변경 영역을 복사하고 `WriteableBitmap.AddDirtyRect`로 갱신 범위를 지정했습니다.
+- 수신 측에서는 원본과 출력 버퍼의 행 간격을 각각 적용해 변경 영역을 복사하고 `WriteableBitmap.AddDirtyRect`로 갱신 범위를 지정했습니다.
 - SDK의 UDP 멀티캐스트 탐색과 TCP/IP 연결을 연동했습니다. 학생이 다시 접속하면 학생 번호로 연결 ID를 갱신하고 입력을 전달하기 전에 제어 권한을 확인했습니다.
 - 교사 PC와 갤럭시탭 사이에 파일을 왕복 전송해 원본·수신본·반송본의 SHA-256 값이 일치하는지 확인했습니다.
 
@@ -65,7 +65,7 @@ Windows·Android 애플리케이션 개발과 C++ 네이티브 SDK 연동,<br>
 - 그룹장 PC가 교사 PC에 접속하면서 그룹원의 연결도 받도록 C++/CLI 서버·클라이언트 래퍼를 구현했습니다.
 - 그룹 화면에서 전체 보기로 돌아갈 때 모니터링을 다시 시작하던 중복 요청을 제거했습니다.
 
-![교사가 그룹 02의 그룹원 화면을 보다가 전체 보기로 돌아가는 장면](https://raw.githubusercontent.com/bcyoo/bcyoo/f3da6a33fec85c72ac0b63263b948799892112b8/assets/portfolio/group-session.png)
+![전체 보기 전환 시 모니터링 시작 요청을 없애고 그룹 선택만 해제하도록 수정한 전후 비교](https://raw.githubusercontent.com/bcyoo/bcyoo/f371dfa4a68b6ef3bfc1a05b6838d7e97c4f3a84/assets/portfolio/group-session.png)
 
 <details>
 <summary><strong>영상 송신자 검증과 C++ 객체의 중복 해제 방지</strong></summary>
@@ -145,7 +145,7 @@ Windows·Android 애플리케이션 개발과 C++ 네이티브 SDK 연동,<br>
 - 마이크에 소리가 들어와도 자막과 번역이 멈출 때가 있었습니다. 새 인식기에 첫 오디오를 보낸 뒤 활성 인식기를 교체하도록 수정했습니다.
 - 오디오 쓰기와 버퍼 교체를 동기화하고 `SemaphoreSlim`으로 중복 재시작을 막았습니다. WPF 시험 앱의 JSON 로그에서 전환 전후의 문장을 비교했습니다.
 
-![음성 인식 결과와 번역문, 대기 인식기에 첫 오디오를 보낸 뒤 연결을 교체하는 과정](https://raw.githubusercontent.com/bcyoo/bcyoo/f3da6a33fec85c72ac0b63263b948799892112b8/assets/portfolio/speech-stream.png)
+![기존 연결을 유지하면서 새 인식기에 첫 오디오를 전송한 뒤 활성 인식기를 바꾸는 순서](https://raw.githubusercontent.com/bcyoo/bcyoo/f371dfa4a68b6ef3bfc1a05b6838d7e97c4f3a84/assets/portfolio/speech-stream.png)
 
 </details>
 
@@ -156,7 +156,7 @@ Windows·Android 애플리케이션 개발과 C++ 네이티브 SDK 연동,<br>
 - WMI로 네트워크 어댑터를 조회하고 관리자 권한이 필요한 작업을 별도 프로세스로 분리했습니다. 이름 있는 뮤텍스로 프로세스 간 동시 변경을 막았습니다.
 - 유·무선 동시 연결 시 IPv4 인터페이스와 기본 경로의 메트릭을 조정해 유선 연결을 우선했습니다.
 
-![교사의 잠금 요청 전후 두 모니터의 WPF 잠금 창과 브라우저 표시 상태](https://raw.githubusercontent.com/bcyoo/bcyoo/f3da6a33fec85c72ac0b63263b948799892112b8/assets/portfolio/display-lock.png)
+![브라우저의 최상위 표시 해제, 모니터별 잠금 창 재배치, 해제 시 설정 복원 순서](https://raw.githubusercontent.com/bcyoo/bcyoo/f371dfa4a68b6ef3bfc1a05b6838d7e97c4f3a84/assets/portfolio/display-lock.png)
 
 </details>
 
