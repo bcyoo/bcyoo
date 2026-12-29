@@ -7,9 +7,10 @@
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![gRPC](https://img.shields.io/badge/gRPC-244C5A?style=flat-square&logoColor=white)
 
-C#과 WPF로 실시간 영상 관제와 원격 제어 소프트웨어를 만드는 Windows 개발자입니다.  
-CCTV 영상 분석과 네트워크 카메라 제어를 거쳐  
-현재는 Windows PC와 Android 태블릿 사이의 화면 공유, 영상 처리 및 네이티브 SDK 연동을 담당합니다.
+C#과 WPF로 실시간 영상 관제와 원격 제어 소프트웨어를 개발하고 있습니다.
+
+이전에는 CCTV 영상 분석과 네트워크 카메라 제어, 녹화 영상 재생 기능을 개발했습니다.  
+현재는 Windows와 Android에서 화면을 공유하고 원격으로 제어하는 교육용 소프트웨어를 개발하며 영상 처리와 C++ SDK 연동을 담당하고 있습니다.
 
 [**Notion 개발자 소개와 경력 ↗**](https://app.notion.com/p/Windows-Software-Developer-4459feb63526809ba619f9e4ad81d075?source=copy_link)　·　[**그림으로 보는 기술 사례 6가지 ↗**](https://app.notion.com/p/Windows-4459feb6352680d7a927e7ad82580025?source=copy_link)
 
@@ -27,8 +28,10 @@ CCTV 영상 분석과 네트워크 카메라 제어를 거쳐
 <details>
 <summary><strong>01　Windows·Android 화면 공유와 WPF 부분 갱신</strong></summary>
 
-Windows 프로그램 3종과 Android 앱 2종을 개발했습니다.  
-C++/CLI와 JNI로 변경 영역을 JPEG로 압축해 전송하는 SDK를 연동했습니다.
+교사용·학생용·리모트용 Windows 프로그램과 학생용·리모트용 Android 앱을 개발했습니다.
+
+Windows에서는 C++/CLI로, Android에서는 JNI로 공통 C++ SDK를 연동했습니다.  
+SDK는 이전 화면과 달라진 영역을 찾아 JPEG로 압축해 전송합니다.
 
 - **캡처**　일부 Android 단말에서 화면이 밀려 원본 버퍼를 비교했습니다.  
   픽셀 형식과 색상 순서를 확인하고, 행 끝에 패딩이 있을 때 유효한 픽셀만 재사용 버퍼로 복사했습니다.
@@ -79,9 +82,14 @@ C++/CLI와 JNI로 변경 영역을 JPEG로 압축해 전송하는 SDK를 연동�
 일반·그룹 수업 제품의 음성 인식과 번역 기능을 .NET Standard 2.0 공통 DLL로 분리했습니다.  
 Google Speech-to-Text의 gRPC 양방향 스트리밍과 Translation REST API를 연동했습니다.
 
-- 오디오 이중 버퍼의 쓰기와 교체를 동기화하고 새 인식기가 첫 오디오를 전송한 뒤 활성 인식기 교체
-- `SemaphoreSlim`으로 동시 재시작 제한 및 잠금 획득 후 종료·취소 상태 재검사
-- WPF 시험 프로그램의 JSON 로그로 전환 전후의 인식·번역 결과 비교
+음성 인식 스트림을 교체하는 과정에서 자막과 번역이 함께 멈추는 문제가 있었습니다.
+
+오디오를 기록하는 도중에 버퍼가 교체되지 않도록 두 작업을 동기화했습니다.  
+새 인식기가 첫 오디오를 전송한 것을 확인한 뒤 기존 인식기에서 전환하도록 수정했습니다.
+
+`SemaphoreSlim`으로 재시작 요청이 동시에 실행되지 않도록 하고, 잠금을 획득한 뒤에도 종료나 취소 요청이 들어왔는지 확인했습니다.
+
+WPF 시험 프로그램의 JSON 로그를 이용해 스트림 전환 전후의 음성 인식 결과와 번역 문장을 비교했습니다.
 
 ![첫 오디오를 전송한 뒤 새 인식기로 바꾸는 gRPC 스트림 전환 과정](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/speech-stream.png)
 
@@ -90,9 +98,12 @@ Google Speech-to-Text의 gRPC 양방향 스트리밍과 Translation REST API를 
 <details>
 <summary><strong>05　FFmpeg 강의 녹화와 오디오 리샘플링</strong></summary>
 
-화면과 시스템 오디오를 녹화하고 H.264·AAC 인코딩과 RTMP·UDP 송출을 구현했습니다.  
-녹화 초반에 검은 화면이 저장돼 캡처와 타이머 준비, 영상 콜백 3회 수신을 시작 조건으로 설정했습니다.  
-2초 안에 준비되지 않으면 녹화 시작을 중단했습니다.
+화면과 시스템 오디오를 녹화하고 H.264·AAC 인코딩과 RTMP·UDP 송출을 구현했습니다.
+
+녹화를 시작할 때 영상의 첫 부분이 검은 화면으로 저장되는 문제가 있었습니다.
+
+화면과 오디오 캡처, 프레임 타이머가 준비되고 영상 프레임 콜백이 세 번 들어온 뒤 녹화를 시작하도록 수정했습니다.  
+2초 안에 조건을 충족하지 못하면 녹화를 시작하지 않도록 했습니다.
 
 C# 오디오 처리 코드에서 출력 주소에 샘플 수가 전달되던 오류를 수정했습니다.  
 16비트 PCM의 용량을 채널당 샘플 수 × 채널 수 × 2바이트로 계산하고, 기존 용량이 부족할 때만 버퍼를 재할당했습니다.
@@ -116,13 +127,18 @@ Go 서버에서는 탐지 정보와 차량·번호판 이미지를 구분해 gRP
 
 > WPF 조이스틱 → gRPC · Protobuf → Go 서버 → ONVIF 카메라
 
-C#과 Go 사이의 메시지를 `.proto`에 직접 정의하고 장비 보안등급과 [줌 속도 전달](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/camera-control.png)에 필요한 필드를 추가했습니다.<br>
+C#과 Go 사이의 메시지를 `.proto`에 직접 정의하고 장비 보안등급과 줌 속도 전달에 필요한 필드를 추가했습니다.<br>
 마우스 휠로 확대·축소와 초점을 조절하는 기능도 구현했습니다.
+
+[**줌 속도 전달 과정 그림 보기 ↗**](https://raw.githubusercontent.com/bcyoo/bcyoo/940ea9f67f4879d4eb8bb674d3e3497e63295f8d/assets/portfolio/camera-control.png)
 
 **장비 등록과 접근 권한**
 
-- ONVIF 카메라 일괄 등록 및 MySQL·sqlc 기반 장비 보안등급과 녹화 보관 기간 관리
-- 사용자와 상위 그룹에 중복 할당된 장비 및 화면 레이아웃을 Go 서버에서 각각의 ID로 구분해 한 번씩만 반환
+ONVIF 카메라를 한 번에 등록할 수 있도록 구현하고, MySQL 테이블과 SQL을 수정했습니다.  
+sqlc로 생성한 Go 함수를 이용해 카메라별 보안등급과 녹화 영상 보관 기간을 관리했습니다.
+
+사용자와 상위 그룹에 같은 장비가 할당되면 조회 결과에 중복으로 포함되는 문제가 있었습니다.  
+Go 서버에서 장비 ID와 화면 레이아웃 ID를 각각 비교해 중복을 제거했습니다.
 
 </details>
 
@@ -141,8 +157,12 @@ WPF 타임라인에서 선택한 위치를 녹화 시각으로 변환해 카메�
 
 **재생 상태와 예외 처리**
 
-- 일정 주기로 재생 주소를 요청하던 방식을 개선해 재생 종료 시 재시도를 시작하고, 버퍼링 또는 재생 시작 시 중단
-- 서버에서 빈 재생 주소를 반환하면 재생 중 표시를 지우고 다른 구간을 선택할 수 있도록 조작 버튼 복구
+기존에는 영상의 재생 상태와 관계없이 일정한 간격으로 서버에 재생 주소를 요청했습니다.
+
+LibVLCSharp의 재생 상태에 따라 주소를 다시 요청하도록 변경했습니다.  
+재생이 끝나면 재시도를 시작하고, 버퍼링이나 재생이 시작되면 요청을 중단했습니다.
+
+선택한 시간대에 녹화 영상이 없어 서버에서 빈 주소를 반환하는 경우에는 재생 상태를 초기화하고 사용자가 다른 구간을 선택할 수 있도록 했습니다.
 
 </details>
 
@@ -165,12 +185,10 @@ PHP 서버에서 각 PC가 보낸 누적값의 증가분만 합산하고, 뒤늦
 
 ## AI-Assisted Development
 
-- **설계와 검증**　ChatGPT로 그룹 수업의 연결 구조와 음성 DLL의 세션 전환을 검토하고  
-  WPF 시험 앱에서 인식 결과와 번역 문장을 대조했습니다.
+- **설계와 검증**　ChatGPT로 그룹 수업의 연결 구조와 음성 DLL의 세션 전환을 검토하고 WPF 시험 앱에서 인식 결과와 번역 문장을 대조했습니다.
 - **분석과 회귀 시험**　Codex로 JNI와 C++의 버퍼 처리 경로를 분석했습니다.  
   SDK 코드에서 해제 책임을 직접 확인하고 C++ 모사 시험과 실제 앱 로그를 구분해 검증했습니다.
-- **릴리스 준비**　PHP 서버의 작업 규칙을 AGENTS.md에 정리하고  
-  Codex Skill로 변경 내역과 릴리스 노트를 검토했습니다.
+- **릴리스 준비**　PHP 서버의 작업 규칙을 AGENTS.md에 정리하고 Codex Skill로 변경 내역과 릴리스 노트를 검토했습니다.
 
 ## Tech Stack
 
