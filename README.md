@@ -7,9 +7,7 @@
 ![WPF](https://img.shields.io/badge/WPF-0078D4?style=flat-square&logoColor=white)
 ![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&logo=cplusplus&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
-![Java](https://img.shields.io/badge/Java-E76F00?style=flat-square&logo=openjdk&logoColor=white)
 ![gRPC](https://img.shields.io/badge/gRPC-244C5A?style=flat-square&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
 
 **C#·WPF 기반 CCTV 영상 관제 및 교육용 원격 제어 소프트웨어 개발**  
 Windows·Android 실시간 화면 공유 · C++ 네이티브 SDK 연동 · 네트워크 장비 제어
@@ -47,14 +45,11 @@ CCTV 영상 분석 및 장비 관제 시스템 개발
 
 | Category | Technologies |
 |---|---|
-| **Windows** | C# · .NET 8 · WPF · MVVM · Rx.NET |
-| **Native & Mobile** | C++ · C++/CLI · Android · Java · JNI · NDK |
-| **Networking** | TCP/IP · UDP Multicast · gRPC · Protobuf · REST API |
-| **Video & Multimedia** | Direct3D 11 · DXGI · GDI · FFmpeg · OpenGL ES |
-| **Device Control** | Win32 API · WMI · ONVIF · PTZ |
-| **Backend & Database** | Go · PHP · MySQL · sqlc |
-| **Computer Vision** | Python · OpenCV · PyTorch · YOLOv5 |
-| **Development Tools** | Git · GitLab · Visual Studio · Android Studio · WiX · ADB |
+| **Windows** | C# · .NET 8 · WPF · MVVM |
+| **Native & Mobile** | C++ · C++/CLI · Android · Java · JNI |
+| **Networking** | TCP/IP · UDP Multicast · gRPC · Protobuf |
+| **Video & Device** | Direct3D 11 · FFmpeg · OpenCV · ONVIF |
+| **Backend & Database** | Go · MySQL · sqlc |
 
 ## AI-Assisted Development
 
