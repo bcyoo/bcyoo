@@ -1,6 +1,4 @@
-# Byungchul Yoo · 유병철
-
-### Windows Application Developer
+# Windows Software Developer
 
 ![C#](https://img.shields.io/badge/C%23-512BD4?style=flat-square&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-512BD4?style=flat-square&logo=dotnet&logoColor=white)
@@ -9,37 +7,124 @@
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![gRPC](https://img.shields.io/badge/gRPC-244C5A?style=flat-square&logoColor=white)
 
-**C#·WPF 기반 CCTV 영상 관제 및 교육용 원격 제어 소프트웨어 개발**  
-Windows·Android 실시간 화면 공유 · C++ 네이티브 SDK 연동 · 네트워크 장비 제어
+C#과 WPF로 실시간 영상 관제와 원격 제어 소프트웨어를 만드는 Windows 개발자입니다.  
+CCTV 영상 분석과 네트워크 카메라 제어를 거쳐  
+현재는 Windows PC와 Android 태블릿 사이의 화면 공유, 영상 처리 및 네이티브 SDK 연동을 담당합니다.
 
-## Experience
+## Career
 
-### 보은전자방송통신
+| 소속 | 주요 업무 | 기간 |
+|---|---|---|
+| **보은전자방송통신** | 실시간 화면 공유·원격 제어, 음성 인식·번역 DLL, 제품 배포 | 2023.05 – 현재 |
+| **딕스소프트** | CCTV 영상 분석, WPF 관제 프로그램, Go·gRPC 서버 | 2022.01 – 2023.01 |
 
-**Software Developer · 2023.05 – Present**  
-교육용 실시간 화면 공유 및 원격 제어 소프트웨어 개발
+## Engineering Projects
 
-- **Windows·Android** — C#·.NET 8·WPF(MVVM) 기반 Windows 프로그램과 Java 기반 Android 앱 개발
-- **네이티브 연동** — C++/CLI 서버·클라이언트 래퍼 구현 및 JNI를 통한 C++ SDK 연동
-- **단말 연결·제어** — UDP 멀티캐스트 기반 단말 탐색과 TCP/IP 연결 기능 연동  
-  실시간 화면 공유·원격 제어 및 양방향 파일 전송 구현
-- **강의 녹화·송출** — FFmpeg 기반 화면·시스템 오디오 녹화  
-  H.264·AAC 인코딩 및 RTMP·UDP 실시간 송출 구현
-- **음성 인식·번역** — 일반·그룹 수업용 C# 공통 DLL 개발  
-  Google Cloud Speech-to-Text의 gRPC 양방향 스트리밍 및 Translation REST API 연동
-- **Windows 시스템·배포** — 네트워크 장치 제어 및 WiX 기반 설치·자동 업데이트 구현  
-  현장 장애 대응 및 릴리스 관리
+<details>
+<summary><strong>01　Windows·Android 화면 공유와 WPF 부분 갱신</strong></summary>
 
-### 딕스소프트
+Windows 프로그램 3종과 Android 앱 2종을 개발했습니다.  
+C++/CLI와 JNI로 변경 영역을 JPEG로 압축해 전송하는 SDK를 연동했습니다.
 
-**Software Developer · 2022.01 – 2023.01**  
-CCTV 영상 분석 및 장비 관제 시스템 개발
+- **캡처**　일부 Android 단말에서 화면이 밀려 원본 버퍼를 비교했습니다.  
+  픽셀 형식과 색상 순서를 확인하고, 행 끝에 패딩이 있을 때 유효한 픽셀만 재사용 버퍼로 복사했습니다.
+- **화면 갱신**　원본과 WPF 출력 버퍼의 행 간격을 각각 적용해 변경 영역만 복사했습니다.  
+  `WriteableBitmap.AddDirtyRect`로 다시 그릴 범위를 지정했습니다.
+- **파일 전송**　교사 PC와 갤럭시탭 사이에서 파일을 왕복 전송하고 원본·수신본·반송본의 SHA-256 일치를 확인했습니다.
 
-- **Windows 관제** — C#·WPF 관제 프로그램 개발, ONVIF 카메라 등록 및 PTZ 제어
-- **서버·통신** — Protocol Buffers 메시지 정의 및 Go·gRPC 서버 개발  
-  MySQL·sqlc 기반 장비 설정 관리
-- **영상 분석** — Python·OpenCV·PyTorch 기반 객체 탐지  
-  차량 번호 인식 및 보행자 무단횡단 판정 기능 구현
+</details>
+
+<details>
+<summary><strong>02　그룹 수업용 Windows 프로그램 4종과 C++/CLI 객체 소유권</strong></summary>
+
+교사·그룹장·그룹원·리모트 프로그램을 C#·.NET 8·WPF로 개발했습니다.  
+그룹장 PC가 교사에게 접속한 상태에서 그룹원들의 연결도 받도록 서버와 클라이언트 래퍼를 구현했습니다.
+
+> 교사 PC (서버) ↔ 그룹장 PC (클라이언트·서버) ↔ 그룹원 PC (클라이언트)
+
+상위 C++ 객체가 소유한 서버와 클라이언트를 래퍼 종료자에서도 해제하고 있었습니다.  
+래퍼에서는 참조만 정리하도록 수정했습니다.  
+화면 전환 시에는 콜백의 송신자 유형과 선택한 그룹원 ID를 검사한 뒤 WPF Dispatcher로 전달했습니다.
+
+</details>
+
+<details>
+<summary><strong>03　Android 네이티브 캡처 버퍼 누수와 스레드 동기화</strong></summary>
+
+송출을 중지하면 SDK는 버퍼와의 연결만 끊었고, 앱은 재시작할 때 이전 주소를 덮어쓰고 있었습니다.  
+별도 개발 브랜치에서 앱이 버퍼를 `std::unique_ptr`로 관리하도록 수정했습니다.  
+프레임 처리와 중지에 같은 뮤텍스를 적용해 마지막 프레임 처리 후 SDK에서 버퍼를 분리하고 해제했습니다.
+
+| 갤럭시탭 검증 범위 | 확인 결과 |
+|---|---|
+| C++ SDK 모사 시험 | 송출 시작·중지 5회를 포함한 시험에서 버퍼 9개 생성·9개 해제 |
+| 동시성 시험 | 프레임 처리가 끝날 때까지 중지 요청 대기 |
+| 실제 앱 수업 로그 | 캡처 버퍼 11개가 각각 한 번씩 해제된 기록 확인 |
+
+</details>
+
+<details>
+<summary><strong>04　음성 인식·번역 공통 DLL과 gRPC 스트림 전환</strong></summary>
+
+일반·그룹 수업 제품의 음성 인식과 번역 기능을 .NET Standard 2.0 공통 DLL로 분리했습니다.  
+Google Speech-to-Text의 gRPC 양방향 스트리밍과 Translation REST API를 연동했습니다.
+
+- 오디오 이중 버퍼의 쓰기와 교체를 동기화하고 새 인식기가 첫 오디오를 전송한 뒤 활성 인식기 교체
+- `SemaphoreSlim`으로 동시 재시작 제한 및 잠금 획득 후 종료·취소 상태 재검사
+- WPF 시험 프로그램의 JSON 로그로 전환 전후의 인식·번역 결과 비교
+
+</details>
+
+<details>
+<summary><strong>05　FFmpeg 강의 녹화와 오디오 리샘플링</strong></summary>
+
+화면과 시스템 오디오를 녹화하고 H.264·AAC 인코딩과 RTMP·UDP 송출을 구현했습니다.  
+녹화 초반에 검은 화면이 저장돼 캡처와 타이머 준비, 영상 콜백 3회 수신을 시작 조건으로 설정했습니다.  
+2초 안에 준비되지 않으면 녹화 시작을 중단했습니다.
+
+C# 오디오 처리 코드에서 출력 주소에 샘플 수가 전달되던 오류를 수정했습니다.  
+16비트 PCM의 용량을 채널당 샘플 수 × 채널 수 × 2바이트로 계산하고, 기존 용량이 부족할 때만 버퍼를 재할당했습니다.
+
+</details>
+
+<details>
+<summary><strong>06　CCTV 영상 분석과 C#·Go 장비 제어</strong></summary>
+
+Python·OpenCV·YOLOv5로 차량을 탐지하고 번호판 OCR과 보행자 경로 분석을 구현했습니다.  
+Go 서버에서는 탐지 정보와 차량·번호판 이미지 데이터를 구분해 gRPC 스트림으로 분할 전송했습니다.
+
+> WPF 관제 화면 ↔ gRPC · Protobuf ↔ Go 서버 ↔ MySQL
+
+C#과 Go 사이의 메시지를 .proto에 직접 정의하고 PTZ 줌 속도와 장비 보안등급 필드를 추가했습니다.  
+ONVIF 카메라 일괄 등록을 구현하고 SQL과 sqlc로 생성한 Go 함수를 통해 장비 설정을 저장했습니다.
+
+</details>
+
+<details>
+<summary><strong>07　공용 계정의 중복 집계와 SQL 트랜잭션</strong></summary>
+
+여러 PC가 하나의 계정으로 음성 인식과 번역을 이용할 때 사용량이 중복 집계됐습니다.  
+PHP 서버에서 각 PC가 보낸 누적값의 증가분만 합산하고, 뒤늦게 도착한 값이 작아도 기준값을 유지하도록 수정했습니다.
+
+동시 요청이 같은 기준값을 읽지 않도록 행 잠금을 적용하고 전체 합계·사용 이력·PC별 기준값을 한 트랜잭션에서 갱신했습니다.
+
+</details>
+
+## Windows System Programming
+
+- **네트워크 장치 제어**　WMI로 어댑터를 조회하고 관리자 권한 작업을 별도 프로세스로 분리했습니다.  
+  프로세스 간 뮤텍스로 동시 변경을 막고 IPv4 인터페이스 메트릭으로 유선 연결을 우선하도록 설정했습니다.
+- **설치·업데이트**　WiX·MSI 업데이트에서 실행 경로로 대상 프로세스를 식별했습니다.  
+  45초 안에 종료되지 않으면 기존 버전을 제거하기 전에 업데이트를 중단했습니다.
+
+## AI-Assisted Development
+
+- **설계와 검증**　ChatGPT로 그룹 수업의 연결 구조와 음성 DLL의 세션 전환을 검토하고  
+  WPF 시험 앱에서 인식 결과와 번역 문장을 대조했습니다.
+- **분석과 회귀 시험**　Codex로 JNI와 C++의 버퍼 처리 경로를 분석했습니다.  
+  SDK 코드에서 해제 책임을 직접 확인하고 C++ 모사 시험과 실제 앱 로그를 구분해 검증했습니다.
+- **릴리스 준비**　PHP 서버의 작업 규칙을 AGENTS.md에 정리하고  
+  Codex Skill로 변경 내역과 릴리스 노트를 검토했습니다.
 
 ## Tech Stack
 
@@ -51,16 +136,4 @@ CCTV 영상 분석 및 장비 관제 시스템 개발
 | **Video & Device** | Direct3D 11 · FFmpeg · OpenCV · ONVIF |
 | **Backend & Database** | Go · MySQL · sqlc |
 
-## AI-Assisted Development
-
-- **설계·원인 분석** — ChatGPT를 활용한 그룹 수업용 Windows 프로그램과 음성 인식·번역 DLL 설계  
-  gRPC 스트리밍 중단 원인 분석 및 음성 인식 세션 전환 처리
-- **회귀 테스트** — Codex를 활용한 JNI·C++ 버퍼 수명 분석 및 C++ 회귀 테스트 작성  
-  SDK 구현과 분석 결과 대조, ADB 메모리 측정 및 Android 실기기 검증
-- **개발·릴리스 관리** — AGENTS.md·Skills를 활용한 서버 릴리스 준비 및 변경 사항 검토  
-  개인 프로젝트에서 MCP를 활용한 소스코드·Git 이력 분석
-
-## Contact
-
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
-[![Gmail](https://img.shields.io/badge/Gmail-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:bcyoo91@gmail.com)
