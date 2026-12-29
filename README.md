@@ -3,6 +3,7 @@
 ![C#](https://img.shields.io/badge/C%23-512BD4?style=flat-square&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/WPF-0078D4?style=flat-square&logoColor=white)
+<br>
 ![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&logo=cplusplus&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![gRPC](https://img.shields.io/badge/gRPC-244C5A?style=flat-square&logoColor=white)
@@ -20,10 +21,13 @@ Windows·Android 애플리케이션 개발과 C++ 네이티브 SDK 연동,<br>
 
 ## 경력
 
-| 소속 | 주요 업무 | 기간 |
-|---|---|---|
-| **보은전자방송통신** | Windows·Android 원격 제어, 실시간 자막, 네이티브 SDK 연동 | 2023.05 – 현재 |
-| **딕스소프트** | CCTV 영상 분석, WPF 관제 프로그램과 Go 서버 개발 | 2022.01 – 2023.01 |
+**보은전자방송통신**　·　2023.05 – 현재
+
+- Windows·Android 원격 제어, 실시간 자막, 네이티브 SDK 연동
+
+**딕스소프트**　·　2022.01 – 2023.01
+
+- CCTV 영상 분석, WPF 관제 프로그램과 Go 서버 개발
 
 ## 대표 프로젝트
 
