@@ -16,7 +16,7 @@ Windows와 Android 간 실시간 화면 송수신,<br>
 C++ 네이티브 SDK 연동과 영상 버퍼 처리,<br>
 네트워크 기반 다중 단말 및 카메라 제어를 담당했습니다.
 
-[**Notion 포트폴리오 ↗**](https://bcyoo.notion.site/C-WPF-4459feb63526809ba619f9e4ad81d075)　·　[**LinkedIn ↗**](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
+[**Notion 포트폴리오 ↗**](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075)　·　[**LinkedIn ↗**](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
 
 ---
 
@@ -334,4 +334,4 @@ Python·OpenCV·YOLOv5를 이용해 차량 탐지와 번호판 OCR, 보행자 �
 | **Networking** | TCP/IP · UDP Multicast · gRPC · Protobuf |
 | **Backend & Database** | Go · MySQL · sqlc |
 
-[**Notion 포트폴리오 ↗**](https://bcyoo.notion.site/C-WPF-4459feb63526809ba619f9e4ad81d075)　·　[**LinkedIn ↗**](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
+[**Notion 포트폴리오 ↗**](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075)　·　[**LinkedIn ↗**](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
