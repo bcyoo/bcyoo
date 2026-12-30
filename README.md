@@ -8,64 +8,66 @@ C#·WPF로 CCTV 영상 관제 프로그램과 교육용 원격 제어 소프트�
 
 ## 대표 개인 프로젝트
 
-### [FrameBridge](https://github.com/bcyoo/FrameBridge)　·　Windows ↔ Android 양방향 화면 전송
+### [FrameBridge](https://github.com/bcyoo/FrameBridge) · Windows ↔ Android 화면 전송
 
-PC와 태블릿이 하나의 TCP 연결로 서로의 화면을 주고받는 프로그램입니다.<br>
-한쪽 송신을 멈춰도 반대쪽 화면은 계속 볼 수 있습니다.
+Windows PC와 Android 태블릿이 서로의 화면을 실시간으로 보여 줍니다.<br>
+두 기기에서 같은 C++ 코드로 화면을 32×32픽셀씩 비교하고, 바뀐 영역만 JPEG로 압축해 보냅니다.
 
-[**소스코드**](https://github.com/bcyoo/FrameBridge)　·　[시스템 구성](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/design.md)　·　[**실험 보고서 PDF**](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/FrameBridge-v1.0.0-report.pdf)　·　[Notion 개발 과정](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075#4469feb6352680548009c1fbc372d096)
+[소스코드](https://github.com/bcyoo/FrameBridge) · [실험 보고서 PDF](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/FrameBridge-v1.0.0-report.pdf) · [개발 과정과 코드 설명](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075#4469feb6352680548009c1fbc372d096)
 
-<img src="https://raw.githubusercontent.com/bcyoo/bcyoo/4592c6be5fc65d5798c5de2075ad7cba7de2e62e/assets/portfolio/framebridge-flow.png" width="620" alt="Windows의 WGC 캡처를 Android OpenGL ES에 표시하고, Android의 MediaProjection 캡처를 Windows WPF에 표시하는 두 전송 경로. C++로 변경 영역을 JPEG로 압축하고 TCP와 TLS로 전송">
+<a href="https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/preview.png"><img src="https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/preview.png" width="620" alt="FrameBridge v1.0 Windows 실행 화면. 왼쪽 합성 파형의 노란 영역을 전송해 오른쪽 파형을 복원한 모습"></a>
 
-#### 실기기 시험　·　1280×720
+**Windows 앱 실행 화면** · 같은 PC에서 합성 파형을 주고받았습니다.<br>
+왼쪽의 노란 칸이 바뀐 영역이고, 오른쪽이 수신한 데이터로 복원한 화면입니다.
 
-Windows x64 PC와 Galaxy Tab S9 FE(Android 16)를 USB로 연결해 측정했습니다.
+#### PC와 태블릿에서 측정한 결과
 
-| 전송 방향 | 단방향 | 동시 양방향 | 동시 전송 지연 p95 |
+Windows PC와 Galaxy Tab S9 FE를 USB로 연결해 1280×720으로 전송했습니다.
+
+| 전송 방향 | 단방향 | 동시 양방향 | 양방향 응답 시간 p95 |
 | --- | ---: | ---: | ---: |
 | Windows → Android | 21.62 fps | **20.81 fps** | 37.77 ms |
 | Android → Windows | 27.62 fps | **28.18 fps** | 10.80 ms |
 
-최적화 후 프로세스 CPU 사용량은 Windows에서 **9.7%**, Android에서 **19.6%** 감소했습니다.<br>
-화면 적용 응답 지연 p95는 Android 송신에서 줄었고, Windows 송신에서 늘었습니다.
+응답 시간은 송신 큐에 넣은 시점부터 상대 기기가 화면을 갱신하고 보낸 응답을 받을 때까지입니다.
 
 <details>
-<summary><strong>구현 기술</strong>　화면 캡처 · C++ 영상 처리 · 네이티브 메모리 · 통신 · 렌더링</summary>
+<summary><strong>화면을 주고받는 순서와 소스코드</strong></summary>
 
-- **화면 캡처**　Windows Graphics Capture로 개별 창 캡처, 모니터는 WGC·DXGI·GDI 중 선택<br>Android는 MediaProjection과 ImageReader로 화면 캡처
-- **C++ 영상 처리**　32×32 타일 단위로 바뀐 영역을 검출해 JPEG 압축<br>x64에서는 SSE2, ARM에서는 NEON으로 픽셀 비교
-- **메모리 관리**　Windows C ABI와 Android JNI 연동, RowStride·PixelStride 처리 및 영상 버퍼 재사용
-- **통신과 복구**　TCP·TLS 연결 승인, 송신 방향별 프레임 순번 관리<br>화면 적용 응답(ACK)을 받은 뒤 비교 기준을 갱신하고 기준이 맞지 않으면 전체 화면 요청
-- **렌더링**　WPF WriteableBitmap과 OpenGL ES 텍스처의 변경 영역만 갱신
+한 TCP/TLS 연결에서 두 방향의 프레임 번호를 따로 관리해 한쪽만 송신을 멈출 수 있습니다.<br>
+상대 기기가 화면 갱신을 확인해 주면 그 프레임을 다음 비교 기준으로 씁니다.
 
-[타일 비교](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/native/regions.h)　·　[Windows 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/src/Peer/DesktopStream.cs)　·　[Android 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/android/src/main/java/lab/frame/MobileStream.java)
+<img src="https://raw.githubusercontent.com/bcyoo/bcyoo/main/assets/portfolio/framebridge-transfer.png" width="615" alt="Windows의 DesktopStream에서 Android의 TileDecoder로, Android의 MobileStream에서 WPF의 MobileReceiver로 보내는 두 경로와 ACK 처리">
+
+- **Windows**　창은 Windows Graphics Capture로, 모니터는 WGC·DXGI·GDI 중 하나로 캡처합니다.
+- **Android**　MediaProjection과 ImageReader로 받은 화면을 JNI에서 행·픽셀 간격에 맞춰 읽습니다.
+- **C++**　x64는 SSE2, ARM은 NEON으로 타일을 비교합니다.
+- **복구**　양쪽의 기준 프레임이 다르면 전체 화면을 다시 요청합니다.
+
+[Mermaid 원본](https://github.com/bcyoo/bcyoo/blob/main/assets/portfolio/framebridge-transfer.mmd) · [타일 비교](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/native/regions.h) · [PC 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/src/Peer/DesktopStream.cs) · [태블릿 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/android/src/main/java/lab/frame/MobileStream.java) · [통신 규격](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/design.md)
 
 </details>
 
 <details>
-<summary><strong>최적화 전후 그래프와 검증 결과</strong>　FPS · 응답 지연 · CPU</summary>
+<summary><strong>최적화 전후 비교</strong> · 같은 장면에서 두 방향의 지연이 달라진 구간</summary>
 
-<img src="https://raw.githubusercontent.com/bcyoo/bcyoo/4592c6be5fc65d5798c5de2075ad7cba7de2e62e/assets/portfolio/framebridge-benchmark.png" width="720" alt="동시 전송 최적화 전후 비교. Windows 송신은 21.75에서 20.81 fps, 지연 p95는 27.07에서 37.77ms. Android 송신은 26.99에서 28.18 fps, p95는 17.08에서 10.80ms. CPU는 Windows 35.45에서 32.03%, Android 129.85에서 104.36%">
+같은 실행 파일에서 기존 방식과 개선 방식을 각각 약 8초씩 두 번 측정했습니다.
 
-- **Android 송신**　변경이 없는 입력을 건너뛰어 두 구간에서 변경 영역이 없는 패킷 660건 → 0건
-- **Windows 송신**　인코딩 시간은 줄었지만 인코딩 완료 후 화면 적용 응답까지 걸린 시간은 증가
-- **복구 시험**　기기 회전, 방향별 중지·재개, TLS 연결 종료 후 재승인과 전체 화면 복원 확인
-- **자동 시험**　1280×720과 768×432에서 각각 53개 검사 통과
+- **태블릿 송신**　화면이 그대로일 때는 전송을 건너뛰었습니다. 변경 영역이 없는 패킷은 두 구간 합계 660건에서 0건으로, 응답 시간 p95는 17.08ms에서 10.80ms로 줄었습니다.
+- **PC 송신**　프로세스 CPU 사용량은 35.45%에서 32.03%로 줄었지만 응답 시간 p95는 27.07ms에서 37.77ms로 늘었습니다. 인코딩을 마치고 응답을 받기까지 시간이 더 걸렸습니다.
 
-같은 실행 파일에서 두 방식을 약 8초씩 두 차례 측정했습니다. 지연은 송신 큐 진입부터 상대 기기의 화면 적용 응답을 받기까지의 시간입니다. CPU 사용량은 논리 코어 한 개를 100%로 계산했습니다.
-
-[단계별 측정 결과](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/performance.md)　·　[측정 데이터 CSV](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/metrics-v1.0.csv)　·　[자동 검사](https://github.com/bcyoo/FrameBridge/actions/runs/52696338443)
+[단계별 측정 결과](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/performance.md) · [측정 데이터 CSV](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/metrics-v1.0.csv) · [자동 검사](https://github.com/bcyoo/FrameBridge/actions/runs/52696338443)
 
 </details>
 
 <details>
-<summary><strong>두 기기에서 수신한 시험 화면</strong>　v0.8 · 768×432</summary>
+<summary><strong>두 기기에서 받은 화면</strong> · v0.8 실기기 시험, 768×432</summary>
 
-| Windows → Android | Android → Windows |
+| 태블릿에서 받은 PC 시험 창 | PC에서 받은 태블릿 시험 화면 |
 | --- | --- |
-| ![태블릿에서 받은 Windows 파형 창](https://raw.githubusercontent.com/bcyoo/FrameBridge/fbba54194a1fc8e3b12a0c8545b69c96317efefb/docs/windows-to-android.png) | ![Windows에서 받은 Android 막대 그래프](https://raw.githubusercontent.com/bcyoo/FrameBridge/fbba54194a1fc8e3b12a0c8545b69c96317efefb/docs/android-to-windows.png) |
+| ![태블릿에서 그린 Windows 파형](https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/windows-to-android.png) | ![PC에서 복원한 Android 막대그래프](https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/android-to-windows.png) |
 
-[v0.8 실기기 시험 기록](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/device-report.md)　·　위의 720p 성능 수치는 v1.0에서 별도로 측정했습니다.
+[실기기 시험 기록](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/device-report.md) · 위의 720p 성능 수치는 v1.0에서 따로 측정했습니다.
 
 </details>
 

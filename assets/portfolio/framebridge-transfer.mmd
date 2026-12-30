@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph PC["Windows → Android"]
+    W["창 또는 모니터 캡처"] --> D["DesktopStream"]
+    D --> E["C++ 타일 비교 · JPEG 압축"]
+    E -->|TCP / TLS| T["TileDecoder"]
+    T --> G["PeerView · OpenGL ES"]
+    G -.-> P["ACK → PC 기준 프레임 갱신"]
+  end
+  subgraph TAB["Android → Windows"]
+    A["MediaProjection · JNI"] --> M["MobileStream"]
+    M --> F["C++ 타일 비교 · JPEG 압축"]
+    F -->|TCP / TLS| R["MobileReceiver"]
+    R --> B["WPF · WriteableBitmap"]
+    B -.-> Q["ACK → 태블릿 기준 프레임 갱신"]
+  end
