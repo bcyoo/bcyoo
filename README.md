@@ -1,15 +1,26 @@
 # 실시간 영상 처리와 장비 제어
 
-**CCTV 영상 관제 시스템과 교육용 원격 제어 프로그램을 개발해 온 소프트웨어 개발자입니다.**
-
-- **화면 공유와 원격 제어**　C#·WPF 프로그램과 Android 앱에 공통 C++ SDK를 연동해 다중 단말 제어 구현
-- **CCTV 영상 분석과 관제**　YOLOv5로 번호판을 탐지하고 OCR로 읽은 차량 번호와 탐지 시각을 녹화 영상에 연결
+C#·WPF로 CCTV 영상 관제 프로그램과 교육용 원격 제어 소프트웨어를 개발해 왔습니다.
 
 ![C#](https://img.shields.io/badge/C%23-512BD4?style=flat-square&logoColor=white) ![.NET](https://img.shields.io/badge/.NET-512BD4?style=flat-square&logo=dotnet&logoColor=white) ![WPF](https://img.shields.io/badge/WPF-0078D4?style=flat-square&logoColor=white) ![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&logo=cplusplus&logoColor=white) ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white) ![gRPC](https://img.shields.io/badge/gRPC-244C5A?style=flat-square&logoColor=white)
 
-[**Notion 포트폴리오 ↗**](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075)　·　[**LinkedIn ↗**](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
+[**실무 경력과 문제 해결 사례 · Notion ↗**](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075)　·　[**LinkedIn ↗**](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
 
-## 보은전자방송통신
+## 개인 프로젝트
+
+영상 전송과 장비 통신을 직접 시험할 수 있도록 만든 Windows 프로그램입니다.
+
+| 소스 코드 | 실행해 볼 내용 | Windows x64 |
+| --- | --- | --- |
+| [**FrameBridge**](https://github.com/bcyoo/FrameBridge) | 로컬 TCP로 전체 화면과 변경 영역을 보낼 때의 전송량 비교 | [배포본](https://github.com/bcyoo/FrameBridge/releases/latest) |
+| [**VisionDesk**](https://github.com/bcyoo/VisionDesk) | 움직임이 감지된 시각에 맞춰 가상 카메라 4대의 영상 재생 | [배포본](https://github.com/bcyoo/VisionDesk/releases/latest) |
+| [**DeviceHub**](https://github.com/bcyoo/DeviceHub) | 모의 장비의 응답 유실 후 명령을 재전송해 실행 횟수 확인 | [배포본](https://github.com/bcyoo/DeviceHub/releases/latest) |
+| [**LiveCaption**](https://github.com/bcyoo/LiveCaption) | 모의 음성 스트림 전환 시 자막과 사용량의 중복 여부 확인 | [배포본](https://github.com/bcyoo/LiveCaption/releases/latest) |
+
+## 실무 경험
+
+<details>
+<summary><strong>보은전자방송통신</strong>　Windows·Android 화면 공유 · 원격 제어 · 음성 인식 · 녹화</summary>
 
 **기술개발연구소 주임연구원**　·　2023.05 – 현재
 
@@ -129,7 +140,10 @@
 
 </details>
 
-## 딕스소프트
+</details>
+
+<details>
+<summary><strong>딕스소프트</strong>　CCTV 영상 분석 · 카메라 제어 · 다중 채널 재생</summary>
 
 **연구개발팀 연구원**　·　2022.01 – 2023.01
 
@@ -193,7 +207,10 @@
 
 </details>
 
-## AI 활용과 검증
+</details>
+
+<details>
+<summary><strong>AI 활용과 검증</strong>　설계 검토 · 실기기 회귀 시험 · 릴리스 관리</summary>
 
 - **ChatGPT**　기획 단계부터 요구사항과 코드를 나눠 설명하며 그룹장 PC의 연결 구조와 음성 인식기 전환 조건 검토<br>직접 만든 WPF 시험 앱의 JSON 로그에서 인식기 전환 전후의 자막과 번역문 대조
 - **Codex**　JNI 버퍼 전달과 C++ 송출 중지 경로를 추적해 두 스레드의 실행 순서를 SDK 구현과 대조<br>Codex와 함께 작성한 C++ 회귀 테스트를 갤럭시탭에서 실행해 프레임 처리 중 중지 요청이 대기하는지 확인
@@ -201,7 +218,10 @@
 
 [Notion에서 개발·검증 과정 보기 ↗](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075#4459feb6352680418049db564940f0f2)
 
-## 기술 스택
+</details>
+
+<details>
+<summary><strong>기술 스택</strong>　Windows · 모바일 · 영상 처리 · 네트워크 · 서버</summary>
 
 | 분야 | 주요 기술 |
 |---|---|
@@ -211,3 +231,5 @@
 | **통신·장비 제어** | TCP/IP · UDP Multicast · gRPC · Protobuf · ONVIF |
 | **서버·데이터베이스** | Go · PHP · MySQL · sqlc |
 | **컴퓨터 비전** | Python · OpenCV · GoCV · YOLOv5 · OCR |
+
+</details>
