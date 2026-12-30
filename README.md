@@ -71,11 +71,91 @@ Windows PC와 Galaxy Tab S9 FE를 USB로 연결해 1280×720으로 전송했습�
 
 </details>
 
+### [VisionDesk](https://github.com/bcyoo/VisionDesk) · 다중 카메라 영상 관제 및 분석
+
+한 카메라에서 움직임이 감지된 순간을 다른 카메라 영상과 나란히 볼 수 있습니다.<br>
+타임라인에서 시각을 고르면 각 파일의 녹화 시작 시각에 맞춰 재생 위치를 계산합니다.
+
+[소스코드](https://github.com/bcyoo/VisionDesk/tree/v1.0.0) · [Windows 배포본](https://github.com/bcyoo/VisionDesk/releases/tag/v1.0.0) · [시험 보고서 PDF](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/docs/VisionDesk-v1.0.pdf) · [구현 과정과 시험 기록](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075#4469feb6352680db9da9d98a572182cd)
+
+<a href="https://github.com/bcyoo/VisionDesk/blob/v1.0.0/docs/preview.png"><img src="https://raw.githubusercontent.com/bcyoo/VisionDesk/66d34136d11ed251ed63acf91bc7c43b920332e8/docs/preview.png" width="620" alt="VisionDesk v1.0의 WPF 실행 화면. 합성 영상 네 채널이 3초에 맞춰져 있고 첫 채널에서 움직임을 감지한 모습"></a>
+
+**4채널 재생 화면** · 주황색 표시는 움직임이 시작된 시각, 흰색 선은 현재 재생 시각입니다.<br>
+‘다음 이벤트로 이동’을 누르면 네 화면이 함께 바뀝니다.
+
+- **영상 재생**　C++·FFmpeg로 녹화 시각에 맞는 프레임을 찾아 Direct3D 11과 WPF로 출력
+- **영상 관리**　Go·gRPC 서버와 MySQL·sqlc로 녹화 구간 조회, 끊긴 RTSP 채널만 재연결
+- **장비 제어**　가상 ONVIF 카메라의 PTZ 조이스틱 제어와 프리셋 복원
+- **영상 분석**　OpenCV로 관심 영역 안의 움직임 감지, 차량·보행자 추적과 번호판 OCR
+
+#### 16채널 처리 성능 · 1280 × 720
+
+기존에는 디코딩한 영상을 WPF 비트맵으로 만든 뒤 GPU에 보내기 전에 픽셀을 한 번 더 복사했습니다.<br>
+채널별로 버퍼를 재사용해 중간 비트맵을 만드는 과정과 추가 복사를 없앴습니다.
+
+| 측정 항목 | 비트맵 복사 | 버퍼 재사용 | 변화 |
+| --- | ---: | ---: | ---: |
+| 처리 시간 p95 | 42.08 ms | **27.85 ms** | 33.8% 단축 |
+| 최대 메모리 | 677 MiB | **463 MiB** | 31.6% 감소 |
+| 초당 처리량 | 26.41묶음 | **40.09묶음** | 51.8% 증가 |
+| 평균 CPU 사용률 | 43.6% | 49.2% | 5.6%p 증가 |
+
+합성 H.264 파일 하나를 디코더 16개로 각각 열고 두 방식 모두 최대 속도로 5초씩 실행했습니다.<br>
+한 묶음은 같은 시각의 영상 16장입니다. 요청부터 WPF에 전달할 때까지 걸린 시간을 쟀습니다.
+
+<details>
+<summary><strong>녹화 시각 동기화와 FFmpeg 탐색</strong> · 파일별 시작 시각과 프레임 속도가 다를 때</summary>
+
+MP4 예제에서 1번 카메라는 0초에, 4번은 2초에 녹화를 시작합니다.<br>
+타임라인에서 3초를 선택하면 1번 파일은 3초, 4번 파일은 1초로 이동합니다.
+
+- **프레임 선택**　뒤로 가거나 0.5초를 넘겨 건너뛸 때는 이전 키프레임으로 이동합니다.<br>표시 시각(PTS)이 목표 시각에 도달한 첫 프레임까지 순서대로 읽습니다.
+- **연속 탐색**　이전 요청을 취소하고 화면을 갱신하기 직전에 요청 번호를 확인합니다.<br>늦게 도착한 프레임은 버리고 녹화 구간이 없는 채널은 비워 둡니다.
+- **검증**　10·15·25·30fps 파일을 각각 5회씩 탐색했습니다.<br>20건 모두 목표 시각과 PTS의 차이가 100ms 미만이었습니다.
+
+[녹화 구간 조회](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/server/library.go) · [재생 요청 관리](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/src/Workspace.cs) · [네이티브 디코더](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/native/decoder.cpp) · [시스템 구성도](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/docs/design.md)
+
+</details>
+
+<details>
+<summary><strong>Direct3D 11 출력과 버퍼 재사용</strong> · 해상도와 채널 수에 따른 처리 시간</summary>
+
+WPF가 표시 중인 프레임을 덮어쓰지 않도록 표시용 버퍼와 다음 프레임을 쓸 버퍼를 분리했습니다.<br>
+FFmpeg가 CPU에서 채운 BGRA 버퍼를 GPU에 올리고, D3D9Ex와 공유한 표면을 WPF의 D3DImage에 연결했습니다.
+
+| 시험 조건 | 기존 p95 | 개선 후 p95 |
+| --- | ---: | ---: |
+| 720p · 4채널 | 15.45 ms | 5.68 ms |
+| 720p · 9채널 | 31.94 ms | 16.50 ms |
+| 720p · 16채널 | 42.08 ms | 27.85 ms |
+| 1080p · 4채널 | 26.63 ms | 15.73 ms |
+
+Core i5-13400F · GeForce RTX 3050 · Windows 11 x64<br>
+p95는 측정한 묶음의 95%가 이 시간 안에 처리됐다는 뜻입니다. 모니터의 최종 표시 시간은 제외했습니다.
+
+[버퍼 관리](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/src/Media.cs) · [공유 텍스처](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/native/surface.cpp) · [측정 코드](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/src/Benchmark.cs) · [원본 CSV](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/docs/benchmark.csv)
+
+</details>
+
+<details>
+<summary><strong>객체 추적과 번호판 인식</strong> · 합성 도로 영상 분석 화면</summary>
+
+<a href="https://github.com/bcyoo/VisionDesk/blob/v1.0.0/docs/traffic.png"><img src="https://raw.githubusercontent.com/bcyoo/VisionDesk/66d34136d11ed251ed63acf91bc7c43b920332e8/docs/traffic.png" width="620" alt="합성 도로 영상에서 차량과 보행자를 추적하고 번호판 4702와 횡단 검토 시각을 표시한 VisionDesk 실행 화면"></a>
+
+**분석 결과 재생** · 0초에 번호판 4702를 읽고 주정차(5.9초)와 횡단(6.5초) 검토 지점을 표시했습니다.
+
+- **객체 추적**　합성 이미지 5,760장으로 학습한 소형 탐지 모델을 ONNX Runtime으로 실행했습니다.<br>연속된 프레임에서 탐지 상자가 겹치는 비율(IoU)로 같은 객체를 추적했습니다.
+- **번호판 OCR**　영상을 흐리게 하고 밝기를 80%로 낮추자 고정 임계값으로는 숫자를 읽지 못했습니다.<br>각 번호판의 밝기를 기준으로 테두리를 찾고 선명한 숫자와 흐린 숫자 모양을 모두 대조했습니다.
+- **검증 범위**　네 자리 숫자 181건 중 145건이 일치했습니다. 탐지 단계에서 36건을 놓쳤고 오탐은 20건이었습니다.<br>같은 합성 영상으로 조정한 결과입니다. 실제 도로와 한글 번호판은 시험하지 않았습니다.
+
+[모델 학습](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/analysis/train.py) · [추적과 OCR](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/analysis/roads.py) · [검증 기록](https://github.com/bcyoo/VisionDesk/blob/v1.0.0/docs/verification.md)
+
+</details>
+
 ## 기타 개인 프로젝트
 
 | 프로젝트 | 주요 구현 | Windows x64 |
 | --- | --- | --- |
-| [**VisionDesk**](https://github.com/bcyoo/VisionDesk) | 움직임 감지 시각과 가상 카메라 4대의 영상 재생 연동 | [배포본](https://github.com/bcyoo/VisionDesk/releases/latest) |
 | [**DeviceHub**](https://github.com/bcyoo/DeviceHub) | 모의 장비의 응답 유실 후 명령 재전송과 중복 실행 방지 시험 | [배포본](https://github.com/bcyoo/DeviceHub/releases/latest) |
 | [**LiveCaption**](https://github.com/bcyoo/LiveCaption) | 모의 음성 스트림 전환 시 자막과 사용량의 중복 검사 | [배포본](https://github.com/bcyoo/LiveCaption/releases/latest) |
 
@@ -283,15 +363,14 @@ Windows PC와 Galaxy Tab S9 FE를 USB로 연결해 1280×720으로 전송했습�
 </details>
 
 <details>
-<summary><strong>기술 스택</strong>　Windows · 모바일 · 영상 처리 · 네트워크 · 서버</summary>
+<summary><strong>기술 스택</strong>　Windows · 네이티브·영상 · 모바일 · 서버·통신 · 영상 분석</summary>
 
 | 분야 | 주요 기술 |
 |---|---|
 | **Windows** | C# · .NET 8 · WPF · MVVM |
-| **네이티브·모바일** | C++ · C++/CLI · Android · Java · JNI |
-| **그래픽·미디어** | Direct2D · Direct3D 11 · OpenGL ES · FFmpeg · LibVLCSharp |
-| **통신·장비 제어** | TCP/IP · UDP Multicast · gRPC · Protobuf · ONVIF |
-| **서버·데이터베이스** | Go · PHP · MySQL · sqlc |
-| **컴퓨터 비전** | Python · OpenCV · GoCV · YOLOv5 · OCR |
+| **네이티브·영상** | C++ · C++/CLI · FFmpeg · Direct3D 11 |
+| **모바일** | Android · Java · JNI |
+| **서버·통신** | Go · gRPC · Protobuf · MySQL · RTSP |
+| **영상 분석** | Python · OpenCV · ONNX Runtime · OCR |
 
 </details>
