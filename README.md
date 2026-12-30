@@ -6,16 +6,76 @@ C#·WPF로 CCTV 영상 관제 프로그램과 교육용 원격 제어 소프트�
 
 [**실무 경력과 문제 해결 사례 · Notion ↗**](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075)　·　[**LinkedIn ↗**](https://www.linkedin.com/in/byungchul-yoo-2721a0226/)
 
-## 개인 프로젝트
+## 대표 개인 프로젝트
 
-영상 전송과 장비 통신을 직접 시험할 수 있도록 만든 Windows 프로그램입니다.
+### [FrameBridge](https://github.com/bcyoo/FrameBridge)　·　Windows ↔ Android 양방향 화면 전송
 
-| 소스 코드 | 실행해 볼 내용 | Windows x64 |
+PC와 태블릿이 하나의 TCP 연결로 서로의 화면을 주고받는 프로그램입니다.<br>
+한쪽 송신을 멈춰도 반대쪽 화면은 계속 볼 수 있습니다.
+
+[**소스코드**](https://github.com/bcyoo/FrameBridge)　·　[시스템 구성](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/design.md)　·　[**실험 보고서 PDF**](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/FrameBridge-v1.0.0-report.pdf)　·　[Notion 개발 과정](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075#4469feb6352680548009c1fbc372d096)
+
+<img src="https://raw.githubusercontent.com/bcyoo/bcyoo/4592c6be5fc65d5798c5de2075ad7cba7de2e62e/assets/portfolio/framebridge-flow.png" width="620" alt="Windows의 WGC 캡처를 Android OpenGL ES에 표시하고, Android의 MediaProjection 캡처를 Windows WPF에 표시하는 두 전송 경로. C++로 변경 영역을 JPEG로 압축하고 TCP와 TLS로 전송">
+
+#### 실기기 시험　·　1280×720
+
+Windows x64 PC와 Galaxy Tab S9 FE(Android 16)를 USB로 연결해 측정했습니다.
+
+| 전송 방향 | 단방향 | 동시 양방향 | 동시 전송 지연 p95 |
+| --- | ---: | ---: | ---: |
+| Windows → Android | 21.62 fps | **20.81 fps** | 37.77 ms |
+| Android → Windows | 27.62 fps | **28.18 fps** | 10.80 ms |
+
+최적화 후 프로세스 CPU 사용량은 Windows에서 **9.7%**, Android에서 **19.6%** 감소했습니다.<br>
+화면 적용 응답 지연 p95는 Android 송신에서 줄었고, Windows 송신에서 늘었습니다.
+
+<details>
+<summary><strong>구현 기술</strong>　화면 캡처 · C++ 영상 처리 · 네이티브 메모리 · 통신 · 렌더링</summary>
+
+- **화면 캡처**　Windows Graphics Capture로 개별 창 캡처, 모니터는 WGC·DXGI·GDI 중 선택<br>Android는 MediaProjection과 ImageReader로 화면 캡처
+- **C++ 영상 처리**　32×32 타일 단위로 바뀐 영역을 검출해 JPEG 압축<br>x64에서는 SSE2, ARM에서는 NEON으로 픽셀 비교
+- **메모리 관리**　Windows C ABI와 Android JNI 연동, RowStride·PixelStride 처리 및 영상 버퍼 재사용
+- **통신과 복구**　TCP·TLS 연결 승인, 송신 방향별 프레임 순번 관리<br>화면 적용 응답(ACK)을 받은 뒤 비교 기준을 갱신하고 기준이 맞지 않으면 전체 화면 요청
+- **렌더링**　WPF WriteableBitmap과 OpenGL ES 텍스처의 변경 영역만 갱신
+
+[타일 비교](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/native/regions.h)　·　[Windows 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/src/Peer/DesktopStream.cs)　·　[Android 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/android/src/main/java/lab/frame/MobileStream.java)
+
+</details>
+
+<details>
+<summary><strong>최적화 전후 그래프와 검증 결과</strong>　FPS · 응답 지연 · CPU</summary>
+
+<img src="https://raw.githubusercontent.com/bcyoo/bcyoo/4592c6be5fc65d5798c5de2075ad7cba7de2e62e/assets/portfolio/framebridge-benchmark.png" width="720" alt="동시 전송 최적화 전후 비교. Windows 송신은 21.75에서 20.81 fps, 지연 p95는 27.07에서 37.77ms. Android 송신은 26.99에서 28.18 fps, p95는 17.08에서 10.80ms. CPU는 Windows 35.45에서 32.03%, Android 129.85에서 104.36%">
+
+- **Android 송신**　변경이 없는 입력을 건너뛰어 두 구간에서 변경 영역이 없는 패킷 660건 → 0건
+- **Windows 송신**　인코딩 시간은 줄었지만 인코딩 완료 후 화면 적용 응답까지 걸린 시간은 증가
+- **복구 시험**　기기 회전, 방향별 중지·재개, TLS 연결 종료 후 재승인과 전체 화면 복원 확인
+- **자동 시험**　1280×720과 768×432에서 각각 53개 검사 통과
+
+같은 실행 파일에서 두 방식을 약 8초씩 두 차례 측정했습니다. 지연은 송신 큐 진입부터 상대 기기의 화면 적용 응답을 받기까지의 시간입니다. CPU 사용량은 논리 코어 한 개를 100%로 계산했습니다.
+
+[단계별 측정 결과](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/performance.md)　·　[측정 데이터 CSV](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/metrics-v1.0.csv)　·　[자동 검사](https://github.com/bcyoo/FrameBridge/actions/runs/52696338443)
+
+</details>
+
+<details>
+<summary><strong>두 기기에서 수신한 시험 화면</strong>　v0.8 · 768×432</summary>
+
+| Windows → Android | Android → Windows |
+| --- | --- |
+| ![태블릿에서 받은 Windows 파형 창](https://raw.githubusercontent.com/bcyoo/FrameBridge/fbba54194a1fc8e3b12a0c8545b69c96317efefb/docs/windows-to-android.png) | ![Windows에서 받은 Android 막대 그래프](https://raw.githubusercontent.com/bcyoo/FrameBridge/fbba54194a1fc8e3b12a0c8545b69c96317efefb/docs/android-to-windows.png) |
+
+[v0.8 실기기 시험 기록](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/device-report.md)　·　위의 720p 성능 수치는 v1.0에서 별도로 측정했습니다.
+
+</details>
+
+## 기타 개인 프로젝트
+
+| 프로젝트 | 주요 구현 | Windows x64 |
 | --- | --- | --- |
-| [**FrameBridge**](https://github.com/bcyoo/FrameBridge) | 로컬 TCP로 전체 화면과 변경 영역을 보낼 때의 전송량 비교 | [배포본](https://github.com/bcyoo/FrameBridge/releases/latest) |
-| [**VisionDesk**](https://github.com/bcyoo/VisionDesk) | 움직임이 감지된 시각에 맞춰 가상 카메라 4대의 영상 재생 | [배포본](https://github.com/bcyoo/VisionDesk/releases/latest) |
-| [**DeviceHub**](https://github.com/bcyoo/DeviceHub) | 모의 장비의 응답 유실 후 명령을 재전송해 실행 횟수 확인 | [배포본](https://github.com/bcyoo/DeviceHub/releases/latest) |
-| [**LiveCaption**](https://github.com/bcyoo/LiveCaption) | 모의 음성 스트림 전환 시 자막과 사용량의 중복 여부 확인 | [배포본](https://github.com/bcyoo/LiveCaption/releases/latest) |
+| [**VisionDesk**](https://github.com/bcyoo/VisionDesk) | 움직임 감지 시각과 가상 카메라 4대의 영상 재생 연동 | [배포본](https://github.com/bcyoo/VisionDesk/releases/latest) |
+| [**DeviceHub**](https://github.com/bcyoo/DeviceHub) | 모의 장비의 응답 유실 후 명령 재전송과 중복 실행 방지 시험 | [배포본](https://github.com/bcyoo/DeviceHub/releases/latest) |
+| [**LiveCaption**](https://github.com/bcyoo/LiveCaption) | 모의 음성 스트림 전환 시 자막과 사용량의 중복 검사 | [배포본](https://github.com/bcyoo/LiveCaption/releases/latest) |
 
 ## 실무 경험
 
