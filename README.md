@@ -10,7 +10,7 @@ C#·WPF로 CCTV 영상 관제 프로그램과 교육용 원격 제어 소프트�
 
 ### [FrameBridge](https://github.com/bcyoo/FrameBridge) · Windows ↔ Android 화면 전송
 
-Windows PC와 Android 태블릿이 서로의 화면을 실시간으로 보여 줍니다.<br>
+PC에서 고른 창을 태블릿으로 보내면서 태블릿 화면도 PC에서 볼 수 있습니다.<br>
 두 기기에서 같은 C++ 코드로 화면을 32×32픽셀씩 비교하고, 바뀐 영역만 JPEG로 압축해 보냅니다.
 
 [소스코드](https://github.com/bcyoo/FrameBridge) · [실험 보고서 PDF](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/FrameBridge-v1.0.0-report.pdf) · [개발 과정과 코드 설명](https://bcyoo.notion.site/C-WPF-Windows-4459feb63526809ba619f9e4ad81d075#4469feb6352680548009c1fbc372d096)
@@ -29,7 +29,7 @@ Windows PC와 Galaxy Tab S9 FE를 USB로 연결해 1280×720으로 전송했습�
 | Windows → Android | 21.62 fps | **20.81 fps** | 37.77 ms |
 | Android → Windows | 27.62 fps | **28.18 fps** | 10.80 ms |
 
-응답 시간은 송신 큐에 넣은 시점부터 상대 기기가 화면을 갱신하고 보낸 응답을 받을 때까지입니다.
+응답 시간은 프레임이 송신 큐에 들어간 뒤 화면 갱신 응답(ACK)을 받기까지 잰 값입니다.<br>표의 p95는 약 8초씩 두 번 측정한 95백분위수의 평균입니다.
 
 <details>
 <summary><strong>화면을 주고받는 순서와 소스코드</strong></summary>
@@ -41,7 +41,7 @@ Windows PC와 Galaxy Tab S9 FE를 USB로 연결해 1280×720으로 전송했습�
 
 - **Windows**　창은 Windows Graphics Capture로, 모니터는 WGC·DXGI·GDI 중 하나로 캡처합니다.
 - **Android**　MediaProjection과 ImageReader로 받은 화면을 JNI에서 행·픽셀 간격에 맞춰 읽습니다.
-- **C++**　x64는 SSE2, ARM은 NEON으로 타일을 비교합니다.
+- **C++**　x64는 SSE2, ARM은 NEON으로 타일을 비교합니다.<br>변경 면적이 60% 이상이거나 영역이 64개를 넘으면 전체 화면을 한 장으로 보냅니다.
 - **복구**　양쪽의 기준 프레임이 다르면 전체 화면을 다시 요청합니다.
 
 [Mermaid 원본](https://github.com/bcyoo/bcyoo/blob/main/assets/portfolio/framebridge-transfer.mmd) · [타일 비교](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/native/regions.h) · [PC 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/src/Peer/DesktopStream.cs) · [태블릿 송신](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/android/src/main/java/lab/frame/MobileStream.java) · [통신 규격](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/design.md)
@@ -51,10 +51,10 @@ Windows PC와 Galaxy Tab S9 FE를 USB로 연결해 1280×720으로 전송했습�
 <details>
 <summary><strong>최적화 전후 비교</strong> · 같은 장면에서 두 방향의 지연이 달라진 구간</summary>
 
-같은 실행 파일에서 기존 방식과 개선 방식을 각각 약 8초씩 두 번 측정했습니다.
+같은 실행 파일에서 기존 방식과 개선 방식을 번갈아 실행했습니다.
 
-- **태블릿 송신**　화면이 그대로일 때는 전송을 건너뛰었습니다. 변경 영역이 없는 패킷은 두 구간 합계 660건에서 0건으로, 응답 시간 p95는 17.08ms에서 10.80ms로 줄었습니다.
-- **PC 송신**　프로세스 CPU 사용량은 35.45%에서 32.03%로 줄었지만 응답 시간 p95는 27.07ms에서 37.77ms로 늘었습니다. 인코딩을 마치고 응답을 받기까지 시간이 더 걸렸습니다.
+- **태블릿 송신**　같은 화면을 건너뛰자 변경 영역이 없는 패킷이 두 구간 합계 660건에서 0건으로 줄었습니다.<br>응답 시간 p95는 17.08ms에서 10.80ms로 줄었습니다.
+- **PC 송신**　프로세스 CPU 사용량은 35.45%에서 32.03%로 줄었습니다.<br>반면 응답 시간 p95는 27.07ms에서 37.77ms로 늘었습니다. 인코딩 이후 ACK를 기다리는 구간에서 차이가 컸습니다.
 
 [단계별 측정 결과](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/performance.md) · [측정 데이터 CSV](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/metrics-v1.0.csv) · [자동 검사](https://github.com/bcyoo/FrameBridge/actions/runs/52696338443)
 
@@ -65,7 +65,7 @@ Windows PC와 Galaxy Tab S9 FE를 USB로 연결해 1280×720으로 전송했습�
 
 | 태블릿에서 받은 PC 시험 창 | PC에서 받은 태블릿 시험 화면 |
 | --- | --- |
-| ![태블릿에서 그린 Windows 파형](https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/windows-to-android.png) | ![PC에서 복원한 Android 막대그래프](https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/android-to-windows.png) |
+| <a href="https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/windows-to-android.png"><img src="https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/windows-to-android.png" width="364" alt="태블릿에서 그린 Windows 파형"></a> | <a href="https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/android-to-windows.png"><img src="https://raw.githubusercontent.com/bcyoo/FrameBridge/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/android-to-windows.png" width="364" alt="PC에서 복원한 Android 막대그래프"></a> |
 
 [실기기 시험 기록](https://github.com/bcyoo/FrameBridge/blob/c1dd64b25b808a03a9acb4cfcf38e60eed26d317/docs/device-report.md) · 위의 720p 성능 수치는 v1.0에서 따로 측정했습니다.
 
